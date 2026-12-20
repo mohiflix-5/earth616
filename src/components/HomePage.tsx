@@ -205,8 +205,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         {/* Left/Center: Lead Story + 3 Sub-Lead Photo Cards */}
         <div className="lg:col-span-8 lg:pr-8 lg:border-r lg:border-[#E5E7EB] space-y-8">
           <article className="group">
-            <a href={`/news/${encodeURIComponent(lead.id)}`} onClick={(event) => { event.preventDefault(); onOpenArticle(lead.id); }} > onOpenArticle(lead.id)}
-              className="w-full text-left block"
+            <a href={`/news/${encodeURIComponent(lead.id)}`} onClick={(event) => { event.preventDefault(); onOpenArticle(lead.id); }}  className="w-full text-left block"
             >
               <NewsImage
                 article={lead}
@@ -242,8 +241,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     index > 0 ? 'sm:border-l sm:border-[#E5E7EB] sm:pl-6' : ''
                   }`}
                 >
-                  <a href={`/news/${encodeURIComponent(item.id)}`} onClick={(event) => { event.preventDefault(); onOpenArticle(item.id); }} > onOpenArticle(item.id)}
-                    className="w-full text-left flex flex-col h-full"
+                  <a href={`/news/${encodeURIComponent(item.id)}`} onClick={(event) => { event.preventDefault(); onOpenArticle(item.id); }}  className="w-full text-left flex flex-col h-full"
                   >
                     <NewsImage article={item} aspectClass="aspect-[4/3]" className="w-full" />
                     <div className="mt-3 flex flex-col flex-1 space-y-1.5">
@@ -298,8 +296,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <ol className="divide-y divide-[#E5E7EB]">
             {activeSidebarList.map((item, idx) => (
               <li key={item.id} className="py-4 first:pt-1 last:pb-0">
-                <a href={`/news/${encodeURIComponent(item.id)}`} onClick={(event) => { event.preventDefault(); onOpenArticle(item.id); }} > onOpenArticle(item.id)}
-                  className="group w-full text-left flex items-start gap-3.5"
+                <a href={`/news/${encodeURIComponent(item.id)}`} onClick={(event) => { event.preventDefault(); onOpenArticle(item.id); }}  className="group w-full text-left flex items-start gap-3.5"
                 >
                   <span
                     className="font-editorial text-[24px] font-bold leading-none text-[#C81E1E]/80 w-6 shrink-0 pt-0.5 tabular-nums-bn"
@@ -344,8 +341,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   সব ভিডিও
                 </button>
               </div>
-              <a href={`/news/${encodeURIComponent(videoArticles[0].id)}`} onClick={(event) => { event.preventDefault(); onOpenArticle(videoArticles[0].id); }} > onOpenArticle(videoArticles[0].id)}
-                className="group w-full text-left block bg-[#111827] text-white p-4 hover:bg-[#1F2937] transition-colors"
+              <a href={`/news/${encodeURIComponent(videoArticles[0].id)}`} onClick={(event) => { event.preventDefault(); onOpenArticle(videoArticles[0].id); }}  className="group w-full text-left block bg-[#111827] text-white p-4 hover:bg-[#1F2937] transition-colors"
               >
                 <div className="flex items-center gap-3 mb-2.5">
                   <span className="w-9 h-9 rounded-full bg-[#C81E1E] flex items-center justify-center shrink-0">
@@ -380,8 +376,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 onMore={() => onSelectCategory(category)}
               />
               <article className="group mb-4">
-                <a href={`/news/${encodeURIComponent(primary.id)}`} onClick={(event) => { event.preventDefault(); onOpenArticle(primary.id); }} > onOpenArticle(primary.id)}
-                  className="w-full text-left block"
+                <a href={`/news/${encodeURIComponent(primary.id)}`} onClick={(event) => { event.preventDefault(); onOpenArticle(primary.id); }}  className="w-full text-left block"
                 >
                   <NewsImage article={primary} aspectClass="aspect-[16/10]" className="w-full" />
                   <h3 className="mt-3 font-editorial text-[19px] font-bold leading-[1.32] text-[#111827] group-hover:text-[#C81E1E] transition-colors line-clamp-2">
@@ -402,8 +397,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <ul className="divide-y divide-[#E5E7EB] border-t border-[#E5E7EB] mt-auto">
                   {rest.map((item) => (
                     <li key={item.id} className="py-3 last:pb-0">
-                      <a href={`/news/${encodeURIComponent(item.id)}`} onClick={(event) => { event.preventDefault(); onOpenArticle(item.id); }} > onOpenArticle(item.id)}
-                        className="group w-full text-left block"
+                      <a href={`/news/${encodeURIComponent(item.id)}`} onClick={(event) => { event.preventDefault(); onOpenArticle(item.id); }}  className="group w-full text-left block"
                       >
                         <h4 className="font-editorial text-[15.5px] font-semibold leading-snug text-[#111827] group-hover:text-[#C81E1E] transition-colors line-clamp-2">
                           {item.title}
@@ -448,8 +442,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       সবগুলো
                     </button>
                   </div>
-                  <a href={`/news/${encodeURIComponent(top.id)}`} onClick={(event) => { event.preventDefault(); onOpenArticle(top.id); }} > onOpenArticle(top.id)}
-                    className="group text-left flex flex-col flex-1"
+                  <a href={`/news/${encodeURIComponent(top.id)}`} onClick={(event) => { event.preventDefault(); onOpenArticle(top.id); }}  className="group text-left flex flex-col flex-1"
                   >
                     <h3 className="font-editorial text-[17.5px] font-bold leading-[1.35] text-[#111827] group-hover:text-[#C81E1E] transition-colors">
                       {top.title}
