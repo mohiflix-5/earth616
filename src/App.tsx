@@ -162,20 +162,40 @@ export default function App() {
     }
   }, [authReady, isAdmin, view.type]);
 
-  // Listen to browser navigation (/admin or #/admin or article hash)
+  // Keep internal pages in browser history so the phone Back button
+  // returns to the previous page inside this site instead of leaving the site.
   useEffect(() => {
-    const syncFromLocation = () => {
+    const getViewFromLocation = (): AppView => {
       if (isAdminRoute()) {
-        setView(isAuthorizedAdminUser(auth.currentUser) ? { type: 'newsroom' } : { type: 'admin-login' });
-        return;
+        return isAuthorizedAdminUser(auth.currentUser)
+          ? { type: 'newsroom' }
+          : { type: 'admin-login' };
       }
+
+      const historyView = window.history.state?.earth616View as AppView | undefined;
+      if (historyView?.type) return historyView;
+
       const hashId = window.location.hash.replace('#', '').trim();
-      if (hashId && articles.some((a) => a.id === hashId)) {
-        setView({ type: 'article', articleId: hashId });
+      if (hashId && articles.some((article) => article.id === hashId)) {
+        return { type: 'article', articleId: hashId };
       }
+      return { type: 'home' };
     };
 
-    syncFromLocation();
+    const initialView = getViewFromLocation();
+    window.history.replaceState(
+      { ...window.history.state, earth616View: initialView },
+      '',
+      window.location.href
+    );
+    setView(initialView);
+
+    const syncFromLocation = () => {
+      const nextView = getViewFromLocation();
+      setView(nextView);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
+
     window.addEventListener('hashchange', syncFromLocation);
     window.addEventListener('popstate', syncFromLocation);
     return () => {
@@ -324,17 +344,27 @@ export default function App() {
   };
 
   const handleGoHome = () => {
-    setView({ type: 'home' });
+    const nextView: AppView = { type: 'home' };
+    setView(nextView);
     clearAdminUrlIfNeeded();
-    if (window.location.hash && window.location.hash !== '#/admin') {
-      window.history.replaceState(null, '', window.location.pathname === '/admin' ? '/' : window.location.pathname);
-    }
+    const nextUrl = window.location.pathname === '/admin' ? '/' : window.location.pathname;
+    window.history.pushState(
+      { ...window.history.state, earth616View: nextView },
+      '',
+      nextUrl
+    );
     scrollToTop();
   };
 
   const handleSelectCategory = (category: ArticleCategory) => {
-    setView({ type: 'category', category });
+    const nextView: AppView = { type: 'category', category };
+    setView(nextView);
     clearAdminUrlIfNeeded();
+    window.history.pushState(
+      { ...window.history.state, earth616View: nextView },
+      '',
+      window.location.pathname
+    );
     scrollToTop();
   };
 
@@ -342,8 +372,13 @@ export default function App() {
     setArticles((prev) =>
       prev.map((a) => (a.id === articleId ? { ...a, views: a.views + 1 } : a))
     );
-    setView({ type: 'article', articleId });
-    window.history.replaceState(null, '', `/#${articleId}`);
+    const nextView: AppView = { type: 'article', articleId };
+    setView(nextView);
+    window.history.pushState(
+      { ...window.history.state, earth616View: nextView },
+      '',
+      `/#${articleId}`
+    );
     scrollToTop();
   };
 
