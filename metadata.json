@@ -1,0 +1,6 @@
+{
+  "name": "Earth616",
+  "description": "বাংলাদেশের সর্বশেষ জাতীয়, রাজনীতি, অর্থনীতি, আন্তর্জাতিক, খেলা, বিনোদন ও প্রযুক্তির বিশ্বস্ত বাংলা সংবাদ পোর্টাল।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

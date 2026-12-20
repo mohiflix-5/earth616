@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Noto Serif Bengali', serif;
+  --font-serif: 'Noto Serif Bengali', serif;
+  --color-ink: #111827;
+  --color-ink-soft: #374151;
+  --color-muted: #6B7280;
+  --color-divider: #E5E7EB;
+  --color-surface: #F8F9FA;
+  --color-crimson: #C81E1E;
+  --color-crimson-dark: #9B1C1C;
+}
+
+@layer base {
+  html, body {
+    font-family: 'Noto Serif Bengali', serif;
+    color: var(--color-ink);
+    background-color: #FFFFFF;
+    scroll-behavior: smooth;
+  }
+
+  button, input, select, textarea {
+    font-family: 'Noto Serif Bengali', serif;
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: 'Noto Serif Bengali', serif;
+    text-wrap: balance;
+  }
+
+  button, a {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid #C81E1E;
+    outline-offset: 2px;
+  }
+}
+
+@keyframes earth616-ticker {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: earth616-ticker 44s linear infinite;
+  will-change: transform;
+}
+
+.ticker-container:hover .ticker-track,
+.ticker-container:focus-within .ticker-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track {
+    animation: none;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.tabular-nums-bn {
+  font-variant-numeric: tabular-nums;
+}
