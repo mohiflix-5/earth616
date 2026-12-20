@@ -72,13 +72,11 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
           {/* Category Lead */}
           <article className="group grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch pb-8 border-b border-[#E5E7EB]">
             <div className="lg:col-span-7">
-              <button
-                type="button"
-                onClick={() => onOpenArticle(lead.id)}
+              <a href={`/news/${encodeURIComponent(lead.id)}`} onClick={(event) => { event.preventDefault(); onOpenArticle(lead.id); }} > onOpenArticle(lead.id)}
                 className="w-full block h-full"
               >
                 <NewsImage article={lead} aspectClass="aspect-[16/10]" priority className="h-full" />
-              </button>
+              </a>
             </div>
             <div className="lg:col-span-5 flex flex-col justify-center space-y-3">
               <div className="flex items-center gap-2 text-[13px] text-[#6B7280]">
@@ -86,15 +84,13 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
                 <span aria-hidden="true">·</span>
                 <span>{lead.publishedLabel}</span>
               </div>
-              <button
-                type="button"
-                onClick={() => onOpenArticle(lead.id)}
+              <a href={`/news/${encodeURIComponent(lead.id)}`} onClick={(event) => { event.preventDefault(); onOpenArticle(lead.id); }} > onOpenArticle(lead.id)}
                 className="text-left block"
               >
                 <h2 className="font-editorial text-[26px] sm:text-[30px] font-bold leading-[1.25] text-[#111827] group-hover:text-[#C81E1E] transition-colors">
                   {lead.title}
                 </h2>
-              </button>
+              </a>
               <p className="text-[16px] leading-[1.7] text-[#374151]">{lead.summary}</p>
               <div className="pt-2 flex items-center gap-2 text-[13px] text-[#6B7280]">
                 <span className="font-medium text-[#111827]">{lead.reporter}</span>
@@ -109,9 +105,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
               {rest.map((item) => (
                 <article key={item.id} className="group flex flex-col">
-                  <button
-                    type="button"
-                    onClick={() => onOpenArticle(item.id)}
+                  <a href={`/news/${encodeURIComponent(item.id)}`} onClick={(event) => { event.preventDefault(); onOpenArticle(item.id); }} > onOpenArticle(item.id)}
                     className="w-full text-left flex flex-col h-full"
                   >
                     <NewsImage article={item} aspectClass="aspect-[16/10]" />
@@ -126,7 +120,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
                       <span aria-hidden="true">·</span>
                       <span>{item.publishedLabel}</span>
                     </div>
-                  </button>
+                  </a>
                 </article>
               ))}
             </div>
