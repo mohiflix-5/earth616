@@ -259,6 +259,200 @@ export function parseRssXml(
   return results;
 }
 
+export interface AutoNewsCachePayload {
+  fetchedAt: string;
+  items: AutoNewsItem[];
+  sources: Array<{
+    id: AutoNewsSourceId;
+    name: string;
+    ok: boolean;
+    count: number;
+  }>;
+}
+
+export const AUTO_NEWS_CACHE_KEY = 'earth616_auto_news_cache_v1';
+export const AUTO_NEWS_CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
+
+export function isAutoNewsCacheFresh(
+  fetchedAt: string | null | undefined,
+  nowMs: number = Date.now(),
+  ttlMs: number = AUTO_NEWS_CACHE_TTL_MS
+): boolean {
+  if (!fetchedAt) return false;
+  const parsed = Date.parse(fetchedAt);
+  if (!Number.isFinite(parsed)) return false;
+  const age = nowMs - parsed;
+  return age >= 0 && age < ttlMs;
+}
+
+export function parseAutoNewsCache(raw: string | null): AutoNewsCachePayload | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as Partial<AutoNewsCachePayload>;
+    if (
+      !parsed ||
+      typeof parsed.fetchedAt !== 'string' ||
+      !Array.isArray(parsed.items) ||
+      !Array.isArray(parsed.sources)
+    ) {
+      return null;
+    }
+    const validIds = new Set<string>(RSS_SOURCES.map((s) => s.id));
+    const items = parsed.items.filter(
+      (item): item is AutoNewsItem =>
+        Boolean(
+          item &&
+            typeof item.id === 'string' &&
+            validIds.has(item.sourceId) &&
+            typeof item.title === 'string' &&
+            typeof item.link === 'string' &&
+            sanitizeExternalHttpUrl(item.link)
+        )
+    );
+    const sources = parsed.sources.filter(
+      (s): s is AutoNewsCachePayload['sources'][number] =>
+        Boolean(s && validIds.has(s.id) && typeof s.name === 'string')
+    );
+    if (items.length === 0) return null;
+    return {
+      fetchedAt: parsed.fetchedAt,
+      items,
+      sources,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function extractFirstImageFromHtml(html: string): string {
+  if (!html) return '';
+  const decoded = decodeHtmlEntities(unwrapCdata(html));
+  const imgMatch = decoded.match(/<img[^>]*\bsrc=["']([^"']+)["']/i);
+  if (!imgMatch?.[1]) return '';
+  return sanitizeRssImageUrl(decodeHtmlEntities(imgMatch[1]));
+}
+
+export function normalizeRssItemFields(params: {
+  sourceId: AutoNewsSourceId;
+  sourceName: string;
+  title: string;
+  link: string;
+  description: string;
+  content?: string;
+  pubDate: string;
+  imageUrl: string;
+  category?: string;
+  index: number;
+}): AutoNewsItem | null {
+  const title = stripHtmlTags(params.title);
+  const link = sanitizeExternalHttpUrl(decodeHtmlEntities(unwrapCdata(params.link)));
+  if (!title || !link) return null;
+
+  const summary = truncateSummary(
+    stripHtmlTags(params.description) || stripHtmlTags(params.content ?? '') || ''
+  );
+
+  const rawDate = stripHtmlTags(params.pubDate);
+  const normalizedDateInput =
+    rawDate && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(rawDate)
+      ? `${rawDate.replace(' ', 'T')}Z`
+      : rawDate;
+  const parsedTime = normalizedDateInput ? Date.parse(normalizedDateInput) : NaN;
+  const validDate = Number.isFinite(parsedTime) ? new Date(parsedTime) : null;
+  const publishedAt = validDate ? validDate.toISOString() : new Date().toISOString();
+  const publishedLabel = validDate
+    ? formatPublishedDateTime(publishedAt)
+    : 'সর্বশেষ সংবাদ';
+
+  let imageUrl = sanitizeRssImageUrl(decodeHtmlEntities(params.imageUrl));
+  if (params.sourceId === 'bbc' && imageUrl) {
+    imageUrl = upgradeBbcThumbnail(imageUrl);
+  }
+
+  return {
+    id: makeStableItemId(params.sourceId, link, params.index),
+    sourceId: params.sourceId,
+    sourceName: params.sourceName,
+    title,
+    summary,
+    link,
+    imageUrl,
+    publishedAt,
+    publishedLabel,
+    category: params.category ? stripHtmlTags(params.category) || undefined : undefined,
+  };
+}
+
+export function parseRss2JsonPayload(
+  payload: unknown,
+  sourceId: AutoNewsSourceId,
+  sourceName: string,
+  maxItems = 8
+): AutoNewsItem[] {
+  if (!payload || typeof payload !== 'object') return [];
+  const obj = payload as { status?: unknown; items?: unknown };
+  if (obj.status !== 'ok' || !Array.isArray(obj.items)) return [];
+
+  const results: AutoNewsItem[] = [];
+  const seenLinks = new Set<string>();
+
+  for (let i = 0; i < obj.items.length && results.length < maxItems; i += 1) {
+    const raw = obj.items[i] as Record<string, unknown> | null;
+    if (!raw || typeof raw !== 'object') continue;
+
+    const enclosure =
+      raw.enclosure && typeof raw.enclosure === 'object'
+        ? (raw.enclosure as Record<string, unknown>)
+        : null;
+    const enclosureLink =
+      typeof enclosure?.link === 'string'
+        ? enclosure.link
+        : typeof enclosure?.url === 'string'
+          ? enclosure.url
+          : '';
+    const enclosureType = typeof enclosure?.type === 'string' ? enclosure.type : '';
+    const enclosureImg =
+      enclosureLink &&
+      (enclosureType.startsWith('image/') ||
+        /\.(jpe?g|png|webp|gif|avif)(\?|$)/i.test(enclosureLink))
+        ? enclosureLink
+        : '';
+
+    const description = typeof raw.description === 'string' ? raw.description : '';
+    const content = typeof raw.content === 'string' ? raw.content : '';
+    const thumbnail = typeof raw.thumbnail === 'string' ? raw.thumbnail : '';
+    const candidateImage =
+      thumbnail ||
+      enclosureImg ||
+      extractFirstImageFromHtml(description) ||
+      extractFirstImageFromHtml(content);
+
+    const category =
+      Array.isArray(raw.categories) && typeof raw.categories[0] === 'string'
+        ? raw.categories[0]
+        : '';
+
+    const item = normalizeRssItemFields({
+      sourceId,
+      sourceName,
+      title: typeof raw.title === 'string' ? raw.title : '',
+      link: typeof raw.link === 'string' ? raw.link : '',
+      description,
+      content,
+      pubDate: typeof raw.pubDate === 'string' ? raw.pubDate : '',
+      imageUrl: candidateImage,
+      category,
+      index: results.length,
+    });
+
+    if (!item || seenLinks.has(item.link)) continue;
+    seenLinks.add(item.link);
+    results.push(item);
+  }
+
+  return results;
+}
+
 export function filterAutoNewsItems(
   items: AutoNewsItem[],
   enabledSources: Record<AutoNewsSourceId, boolean>,

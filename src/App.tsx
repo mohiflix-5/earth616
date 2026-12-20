@@ -30,6 +30,7 @@ import {
   subscribeRssFeeds,
   subscribeSiteSettings,
 } from './utils/firestoreSync';
+import { fetchAllAutoNewsClient, readCachedAutoNews } from './utils/clientRssFetcher';
 import {
   AUTO_NEWS_STORAGE_KEY,
   DEFAULT_AUTO_NEWS_SETTINGS,
@@ -112,9 +113,15 @@ export default function App() {
   const [autoNewsSettings, setAutoNewsSettings] = useState<AutoNewsSettings>(() =>
     loadInitialAutoNewsSettings()
   );
-  const [autoNewsItems, setAutoNewsItems] = useState<AutoNewsItem[]>([]);
-  const [autoNewsSources, setAutoNewsSources] = useState<AutoNewsSourceStatus[]>([]);
-  const [autoNewsFetchedAt, setAutoNewsFetchedAt] = useState<string | null>(null);
+  const [autoNewsItems, setAutoNewsItems] = useState<AutoNewsItem[]>(
+    () => readCachedAutoNews(false)?.items ?? []
+  );
+  const [autoNewsSources, setAutoNewsSources] = useState<AutoNewsSourceStatus[]>(
+    () => readCachedAutoNews(false)?.sources ?? []
+  );
+  const [autoNewsFetchedAt, setAutoNewsFetchedAt] = useState<string | null>(
+    () => readCachedAutoNews(false)?.fetchedAt ?? null
+  );
   const [autoNewsLoading, setAutoNewsLoading] = useState(false);
   const [autoNewsError, setAutoNewsError] = useState<string | null>(null);
 
@@ -261,21 +268,19 @@ export default function App() {
     setAutoNewsLoading(true);
     setAutoNewsError(null);
     try {
-      const endpoint = forceRefresh ? '/api/rss-news?refresh=1' : '/api/rss-news';
-      const response = await fetch(endpoint);
-      if (!response.ok) {
-        throw new Error('Failed to load RSS news');
-      }
-      const data = (await response.json()) as {
-        fetchedAt?: string;
-        sources?: AutoNewsSourceStatus[];
-        items?: AutoNewsItem[];
-      };
-      setAutoNewsItems(Array.isArray(data.items) ? data.items : []);
-      setAutoNewsSources(Array.isArray(data.sources) ? data.sources : []);
-      setAutoNewsFetchedAt(typeof data.fetchedAt === 'string' ? data.fetchedAt : null);
+      const payload = await fetchAllAutoNewsClient(forceRefresh);
+      setAutoNewsItems(payload.items);
+      setAutoNewsSources(payload.sources);
+      setAutoNewsFetchedAt(payload.fetchedAt);
     } catch {
-      setAutoNewsError('এই মুহূর্তে অন্যান্য চ্যানেলের ফিড থেকে সংবাদ সংগ্রহ করা যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।');
+      const stale = readCachedAutoNews(true);
+      if (stale && stale.items.length > 0) {
+        setAutoNewsItems((prev) => (prev.length > 0 ? prev : stale.items));
+        setAutoNewsSources((prev) => (prev.length > 0 ? prev : stale.sources));
+        setAutoNewsFetchedAt((prev) => prev ?? stale.fetchedAt);
+      } else {
+        setAutoNewsError('এই মুহূর্তে অন্যান্য চ্যানেলের ফিড থেকে সংবাদ সংগ্রহ করা যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।');
+      }
     } finally {
       setAutoNewsLoading(false);
     }

@@ -14,6 +14,7 @@ import {
   sanitizeExternalHttpUrl,
   sanitizeRssImageUrl,
 } from '../utils/rss';
+import { BrandLogo } from './BrandLogo';
 
 interface OthersChannelNewsViewProps {
   items: AutoNewsItem[];
@@ -28,22 +29,11 @@ interface OthersChannelNewsViewProps {
 function AutoNewsThumbnail({ item }: { item: AutoNewsItem }) {
   const [failed, setFailed] = useState(false);
   const safeImg = sanitizeRssImageUrl(item.imageUrl);
-  const accent = getSourceAccent(item.sourceId);
 
   if (!safeImg || failed) {
     return (
-      <div
-        className="relative aspect-[16/10] w-full flex flex-col justify-between p-4 border-b border-[#E5E7EB] text-white overflow-hidden"
-        style={{
-          background: `linear-gradient(135deg, #111827 0%, ${accent} 100%)`,
-        }}
-      >
-        <span className="text-[11.5px] font-semibold tracking-wide text-white/85">
-          {item.sourceName}
-        </span>
-        <p className="font-editorial text-[16px] font-bold leading-snug line-clamp-3 text-white">
-          {item.title}
-        </p>
+      <div className="relative aspect-[16/10] w-full flex items-center justify-center p-6 border-b border-[#E5E7EB] bg-[#111827] overflow-hidden">
+        <BrandLogo variant="dark" size="sm" className="max-w-[70%]" />
       </div>
     );
   }
@@ -242,7 +232,7 @@ export const OthersChannelNewsView: React.FC<OthersChannelNewsViewProps> = ({
                   </h3>
 
                   {item.summary && (
-                    <p className="text-[14px] leading-[1.65] text-[#4B5563] line-clamp-3">
+                    <p className="text-[14px] leading-[1.65] text-[#4B5563] line-clamp-2">
                       {item.summary}
                     </p>
                   )}

@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  AUTO_NEWS_CACHE_TTL_MS,
   DEFAULT_AUTO_NEWS_SETTINGS,
   filterAutoNewsItems,
+  isAutoNewsCacheFresh,
   mergeAutoNewsSettings,
+  parseAutoNewsCache,
+  parseRss2JsonPayload,
   parseRssXml,
   sanitizeExternalHttpUrl,
   sanitizeRssImageUrl,
@@ -57,6 +61,74 @@ describe('rss auto-news helpers', () => {
     assert.equal(items[0].title, 'পদ্মা সেতুতে যাত্রী চলাচল বেড়েছে');
     assert.equal(items[0].imageUrl, 'https://ichef.bbci.co.uk/ace/standard/624/sample.jpg');
     assert.equal(items[0].summary, 'সকালে কুয়াশা কেটে যাওয়ার পর যান চলাচল স্বাভাবিক হয়েছে।');
+  });
+
+  it('parses rss2json payload with thumbnail, enclosure, and description img fallbacks', () => {
+    const payload = {
+      status: 'ok',
+      items: [
+        {
+          title: 'প্রথম শিরোনাম',
+          link: 'https://www.prothomalo.com/bangladesh/1',
+          pubDate: '2026-12-20 08:30:00',
+          description: '<p>সংক্ষিপ্ত <b>বিবরণ</b> এখানে।</p>',
+          thumbnail: 'https://media.prothomalo.com/thumb.jpg',
+        },
+        {
+          title: 'দ্বিতীয় শিরোনাম',
+          link: 'https://www.jagonews24.com/national/2',
+          pubDate: '2026-12-20 07:15:00',
+          description: '<img src="https://cdn.jagonews24.com/inside.jpg" /><p>বিস্তারিত সংবাদ।</p>',
+          thumbnail: '',
+          enclosure: {},
+        },
+        {
+          title: 'অবৈধ আইটেম',
+          link: 'javascript:alert(1)',
+          pubDate: '2026-12-20 06:00:00',
+          description: 'বাদ পড়বে',
+        },
+      ],
+    };
+
+    const items = parseRss2JsonPayload(payload, 'prothomalo', 'প্রথম আলো', 5);
+    assert.equal(items.length, 2);
+    assert.equal(items[0].imageUrl, 'https://media.prothomalo.com/thumb.jpg');
+    assert.equal(items[0].summary, 'সংক্ষিপ্ত বিবরণ এখানে।');
+    assert.equal(items[1].imageUrl, 'https://cdn.jagonews24.com/inside.jpg');
+    assert.equal(items[1].summary, 'বিস্তারিত সংবাদ।');
+  });
+
+  it('validates 15-minute auto-news cache TTL and parses valid cache JSON safely', () => {
+    const now = Date.parse('2026-12-20T10:00:00.000Z');
+    const freshTs = new Date(now - 5 * 60 * 1000).toISOString();
+    const expiredTs = new Date(now - AUTO_NEWS_CACHE_TTL_MS - 1000).toISOString();
+
+    assert.equal(isAutoNewsCacheFresh(freshTs, now), true);
+    assert.equal(isAutoNewsCacheFresh(expiredTs, now), false);
+
+    const parsed = parseAutoNewsCache(
+      JSON.stringify({
+        fetchedAt: freshTs,
+        sources: [{ id: 'bbc', name: 'BBC বাংলা', ok: true, count: 1 }],
+        items: [
+          {
+            id: 'bbc-1',
+            sourceId: 'bbc',
+            sourceName: 'BBC বাংলা',
+            title: 'টেস্ট',
+            summary: 'সারাংশ',
+            link: 'https://www.bbc.com/bengali/1',
+            imageUrl: '',
+            publishedAt: freshTs,
+            publishedLabel: '২০ ডিসেম্বর ২০২৬',
+          },
+        ],
+      })
+    );
+    assert.ok(parsed);
+    assert.equal(parsed.items.length, 1);
+    assert.equal(parseAutoNewsCache('{invalid'), null);
   });
 
   it('merges partial auto-news settings safely and persists toggle OFF', () => {
