@@ -38,7 +38,7 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
 
   const shareUrl =
     typeof window !== 'undefined'
-      ? `${window.location.origin}${window.location.pathname}#${article.id}`
+      ? `${window.location.origin}/news/${encodeURIComponent(article.id)}`
       : `https://earth616.com/news/${article.id}`;
 
   const encodedUrl = encodeURIComponent(shareUrl);
