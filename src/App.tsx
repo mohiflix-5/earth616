@@ -4,6 +4,7 @@ import { SEED_ARTICLES } from './data/seedArticles';
 import { auth, isAuthorizedAdminUser } from './firebase';
 import {
   AppView,
+  ARTICLE_CATEGORIES,
   Article,
   ArticleCategory,
   ArticleFormInput,
@@ -172,6 +173,25 @@ export default function App() {
           : { type: 'admin-login' };
       }
 
+      const pathname = window.location.pathname.replace(/\\/+$/, '') || '/';
+      if (pathname.startsWith('/news/')) {
+        try {
+          return { type: 'article', articleId: decodeURIComponent(pathname.slice('/news/'.length)) };
+        } catch {
+          return { type: 'home' };
+        }
+      }
+      if (pathname.startsWith('/category/')) {
+        try {
+          const category = decodeURIComponent(pathname.slice('/category/'.length));
+          if (ARTICLE_CATEGORIES.includes(category as ArticleCategory)) {
+            return { type: 'category', category: category as ArticleCategory };
+          }
+        } catch {
+          return { type: 'home' };
+        }
+      }
+
       const historyView = window.history.state?.earth616View as AppView | undefined;
       if (historyView?.type) return historyView;
 
@@ -333,6 +353,90 @@ export default function App() {
     return articles.find((a) => a.id === view.articleId);
   }, [articles, view]);
 
+  // Keep page metadata and structured data aligned with the visible public route.
+  useEffect(() => {
+    const isAdminPage = view.type === 'admin-login' || view.type === 'newsroom';
+    const article = view.type === 'article' ? activeArticle : undefined;
+    const title = article
+      ? `${article.title} | Earth616`
+      : view.type === 'category'
+        ? `Earth616 | ${view.category} সংবাদ`
+        : 'Earth616 | বাংলাদেশের সর্বশেষ সংবাদ';
+    const description = article?.summary
+      ?? (view.type === 'category'
+        ? `${view.category} বিভাগের সর্বশেষ সংবাদ, বিশ্লেষণ ও আপডেট পড়ুন Earth616-এ।`
+        : 'বাংলাদেশের জাতীয়, রাজনীতি, অর্থনীতি, আন্তর্জাতিক, খেলা, বিনোদন ও প্রযুক্তির সর্বশেষ বাংলা সংবাদ।');
+    const canonicalPath = article
+      ? `/news/${encodeURIComponent(article.id)}`
+      : view.type === 'category'
+        ? `/category/${encodeURIComponent(view.category)}`
+        : '/';
+    const canonicalUrl = `${window.location.origin}${canonicalPath}`;
+    const imageUrl = article?.imageUrl
+      ? new URL(article.imageUrl, window.location.origin).toString()
+      : 'https://earth616news.web.app/earth616-og.png';
+
+    document.title = title;
+    const setMeta = (selector: string, attribute: 'name' | 'property', key: string, content: string) => {
+      let element = document.head.querySelector<HTMLMetaElement>(selector);
+      if (!element) {
+        element = document.createElement('meta');
+        element.setAttribute(attribute, key);
+        document.head.appendChild(element);
+      }
+      element.content = content;
+    };
+    setMeta('meta[name="description"]', 'name', 'description', description);
+    setMeta('meta[name="robots"]', 'name', 'robots', isAdminPage ? 'noindex,nofollow' : 'index,follow,max-image-preview:large');
+    setMeta('meta[property="og:title"]', 'property', 'og:title', title);
+    setMeta('meta[property="og:description"]', 'property', 'og:description', description);
+    setMeta('meta[property="og:type"]', 'property', 'og:type', article ? 'article' : 'website');
+    setMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
+    setMeta('meta[property="og:image"]', 'property', 'og:image', imageUrl);
+    setMeta('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary_large_image');
+    setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', title);
+    setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', description);
+    setMeta('meta[name="twitter:image"]', 'name', 'twitter:image', imageUrl);
+
+    let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      document.head.appendChild(canonical);
+    }
+    canonical.href = canonicalUrl;
+
+    document.getElementById('earth616-jsonld')?.remove();
+    if (!isAdminPage) {
+      const structuredData = article
+        ? {
+            '@context': 'https://schema.org',
+            '@type': 'NewsArticle',
+            headline: article.title,
+            description: article.summary,
+            image: [imageUrl],
+            datePublished: article.publishedAt,
+            articleSection: article.category,
+            author: { '@type': 'Person', name: article.reporter },
+            publisher: { '@type': 'Organization', name: 'Earth616' },
+            mainEntityOfPage: canonicalUrl,
+          }
+        : {
+            '@context': 'https://schema.org',
+            '@type': view.type === 'category' ? 'CollectionPage' : 'NewsMediaOrganization',
+            name: title,
+            url: canonicalUrl,
+            description,
+            inLanguage: 'bn-BD',
+          };
+      const script = document.createElement('script');
+      script.id = 'earth616-jsonld';
+      script.type = 'application/ld+json';
+      script.textContent = JSON.stringify(structuredData);
+      document.head.appendChild(script);
+    }
+  }, [view, activeArticle]);
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -363,7 +467,7 @@ export default function App() {
     window.history.pushState(
       { ...window.history.state, earth616View: nextView },
       '',
-      window.location.pathname
+      `/category/${encodeURIComponent(category)}`
     );
     scrollToTop();
   };
@@ -377,7 +481,7 @@ export default function App() {
     window.history.pushState(
       { ...window.history.state, earth616View: nextView },
       '',
-      `/#${articleId}`
+      `/news/${encodeURIComponent(articleId)}`
     );
     scrollToTop();
   };
