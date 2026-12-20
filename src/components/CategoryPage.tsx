@@ -72,8 +72,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
           {/* Category Lead */}
           <article className="group grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch pb-8 border-b border-[#E5E7EB]">
             <div className="lg:col-span-7">
-              <a href={`/news/${encodeURIComponent(lead.id)}`} onClick={(event) => { event.preventDefault(); onOpenArticle(lead.id); }} > onOpenArticle(lead.id)}
-                className="w-full block h-full"
+              <a href={`/news/${encodeURIComponent(lead.id)}`} onClick={(event) => { event.preventDefault(); onOpenArticle(lead.id); }}  className="w-full block h-full"
               >
                 <NewsImage article={lead} aspectClass="aspect-[16/10]" priority className="h-full" />
               </a>
@@ -84,8 +83,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
                 <span aria-hidden="true">·</span>
                 <span>{lead.publishedLabel}</span>
               </div>
-              <a href={`/news/${encodeURIComponent(lead.id)}`} onClick={(event) => { event.preventDefault(); onOpenArticle(lead.id); }} > onOpenArticle(lead.id)}
-                className="text-left block"
+              <a href={`/news/${encodeURIComponent(lead.id)}`} onClick={(event) => { event.preventDefault(); onOpenArticle(lead.id); }}  className="text-left block"
               >
                 <h2 className="font-editorial text-[26px] sm:text-[30px] font-bold leading-[1.25] text-[#111827] group-hover:text-[#C81E1E] transition-colors">
                   {lead.title}
@@ -105,8 +103,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
               {rest.map((item) => (
                 <article key={item.id} className="group flex flex-col">
-                  <a href={`/news/${encodeURIComponent(item.id)}`} onClick={(event) => { event.preventDefault(); onOpenArticle(item.id); }} > onOpenArticle(item.id)}
-                    className="w-full text-left flex flex-col h-full"
+                  <a href={`/news/${encodeURIComponent(item.id)}`} onClick={(event) => { event.preventDefault(); onOpenArticle(item.id); }}  className="w-full text-left flex flex-col h-full"
                   >
                     <NewsImage article={item} aspectClass="aspect-[16/10]" />
                     <h3 className="mt-3 font-editorial text-[19px] font-bold leading-[1.35] text-[#111827] group-hover:text-[#C81E1E] transition-colors">
