@@ -244,9 +244,7 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
             <ul className="divide-y divide-[#E5E7EB]">
               {related.map((item) => (
                 <li key={item.id} className="py-4 first:pt-1">
-                  <button
-                    type="button"
-                    onClick={() => onOpenArticle(item.id)}
+                  <a href={`/news/${encodeURIComponent(item.id)}`} onClick={(event) => { event.preventDefault(); onOpenArticle(item.id); }} > onOpenArticle(item.id)}
                     className="group w-full text-left flex items-start gap-3.5"
                   >
                     <div className="w-24 shrink-0">
@@ -263,7 +261,7 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
                         {item.publishedLabel}
                       </span>
                     </div>
-                  </button>
+                  </a>
                 </li>
               ))}
             </ul>
@@ -282,9 +280,7 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
             <ol className="divide-y divide-[#E5E7EB]">
               {mostRead.map((item, idx) => (
                 <li key={item.id} className="py-3.5 first:pt-1">
-                  <button
-                    type="button"
-                    onClick={() => onOpenArticle(item.id)}
+                  <a href={`/news/${encodeURIComponent(item.id)}`} onClick={(event) => { event.preventDefault(); onOpenArticle(item.id); }} > onOpenArticle(item.id)}
                     className="group w-full text-left flex items-start gap-3"
                   >
                     <span className="font-editorial text-[20px] font-bold text-[#C81E1E]/85 w-5 shrink-0 leading-none pt-0.5 tabular-nums-bn">
@@ -293,7 +289,7 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
                     <h3 className="font-editorial text-[15.5px] font-medium leading-snug text-[#111827] group-hover:text-[#C81E1E] transition-colors">
                       {item.title}
                     </h3>
-                  </button>
+                  </a>
                 </li>
               ))}
             </ol>
