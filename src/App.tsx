@@ -173,7 +173,7 @@ export default function App() {
           : { type: 'admin-login' };
       }
 
-      const pathname = window.location.pathname.replace(/\\/+$/, '') || '/';
+      const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
       if (pathname.startsWith('/news/')) {
         try {
           return { type: 'article', articleId: decodeURIComponent(pathname.slice('/news/'.length)) };
@@ -451,7 +451,7 @@ export default function App() {
     const nextView: AppView = { type: 'home' };
     setView(nextView);
     clearAdminUrlIfNeeded();
-    const nextUrl = window.location.pathname === '/admin' ? '/' : window.location.pathname;
+    const nextUrl = '/';
     window.history.pushState(
       { ...window.history.state, earth616View: nextView },
       '',
