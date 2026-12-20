@@ -239,3 +239,23 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Final responsive overrides: intentionally placed after Tailwind layers. */
+@media (max-width: 767px) {
+  main {
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+  }
+}
+
+@media (max-width: 420px) {
+  main {
+    padding-top: 1.25rem;
+    padding-bottom: 1.5rem;
+  }
+
+  .ticker-track {
+    animation-duration: 56s;
+  }
+}
