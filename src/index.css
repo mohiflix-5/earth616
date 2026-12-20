@@ -77,3 +77,165 @@
 .tabular-nums-bn {
   font-variant-numeric: tabular-nums;
 }
+
+
+/* Responsive foundation: keep the publication readable on phones, tablets and wide screens. */
+@layer base {
+  html {
+    width: 100%;
+    min-width: 320px;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: 4rem;
+  }
+
+  body {
+    width: 100%;
+    min-width: 320px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+
+  #root {
+    width: 100%;
+    min-width: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+
+  img,
+  video,
+  iframe,
+  canvas,
+  svg {
+    max-width: 100%;
+  }
+
+  img,
+  video {
+    height: auto;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    max-width: 100%;
+  }
+
+  input,
+  textarea,
+  select {
+    min-width: 0;
+  }
+
+  main,
+  section,
+  article,
+  aside,
+  header,
+  footer,
+  nav {
+    min-width: 0;
+  }
+
+  p,
+  h1,
+  h2,
+  h3,
+  h4,
+  li {
+    overflow-wrap: anywhere;
+  }
+
+  table {
+    max-width: 100%;
+  }
+}
+
+/* Dialogs and overlays must fit the visible mobile viewport, including browser chrome. */
+[role="dialog"] {
+  max-height: 100dvh;
+}
+
+@media (max-width: 1023px) {
+  html {
+    scroll-padding-top: 3.5rem;
+  }
+
+  /* Prevent long grid/flex content from forcing the page wider than the screen. */
+  main > *,
+  main [class*="grid"],
+  main [class*="flex"] {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  body {
+    font-size: 15px;
+  }
+
+  main {
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+  }
+
+  /* Comfortable touch targets without changing the existing visual design. */
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Keep article text and controls legible on narrow phones. */
+  main article [class*="text-\[17.5px\]"],
+  main article [class*="text-\[18.5px\]"] {
+    font-size: 1rem;
+    line-height: 1.8;
+  }
+
+  [role="dialog"] {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .ticker-track {
+    animation-duration: 52s;
+  }
+}
+
+@media (max-width: 420px) {
+  main {
+    padding-top: 1.25rem;
+    padding-bottom: 1.5rem;
+  }
+
+  /* Keep compact phone headers from wrapping or creating horizontal scroll. */
+  header .max-w-\[1280px\] {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  [role="dialog"] {
+    max-height: calc(100dvh - 1rem);
+  }
+}
+
+@media (min-width: 1600px) {
+  #root {
+    font-size: 1.02rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
