@@ -535,16 +535,19 @@ export default function App() {
   };
 
   const handleUpdateArticle = async (articleId: string, input: ArticleFormInput) => {
-    if (!isAdmin) return;
+    if (!isAdmin) throw new Error('অনুমোদিত অ্যাডমিন অ্যাকাউন্ট প্রয়োজন।');
     const nextList = updateArticleRecord(articles, articleId, input);
     const updated = nextList.find((a) => a.id === articleId);
+    if (!updated) throw new Error('সংবাদটি তালিকায় পাওয়া যায়নি।');
+
     setArticles(nextList);
     setSyncNotice(null);
-    if (!updated) return;
     try {
       await saveArticleDoc(updated, nextList);
-    } catch {
+    } catch (error) {
+      setArticles(articles);
       reportSyncIssue();
+      throw error;
     }
   };
 
