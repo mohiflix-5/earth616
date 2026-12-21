@@ -411,9 +411,13 @@ export const NewsroomPanel: React.FC<NewsroomPanelProps> = ({
           {statusMessage && (
             <div
               role="status"
-              className="mb-4 p-3 bg-[#F0FDF4] border border-[#BBF7D0] text-[#166534] text-sm flex items-center gap-2"
+              className={`mb-4 p-3 border text-sm flex items-center gap-2 ${statusMessage.startsWith('সংরক্ষণ করা যায়নি') ? 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]' : 'bg-[#F0FDF4] border-[#BBF7D0] text-[#166534]'}`}
             >
-              <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+              {statusMessage.startsWith('সংরক্ষণ করা যায়নি') ? (
+                <X className="w-4 h-4 shrink-0" aria-hidden="true" />
+              ) : (
+                <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+              )}
               <span>{statusMessage}</span>
             </div>
           )}
