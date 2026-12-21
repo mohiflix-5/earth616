@@ -506,7 +506,7 @@ export const NewsroomPanel: React.FC<NewsroomPanelProps> = ({
                   ))}
                 </select>
               </div>
-              <div>
+              <div className="sm:col-span-1">
                 <label htmlFor="nr-reporter" className="block text-sm font-semibold text-[#111827] mb-1">
                   প্রতিবেদকের নাম *
                 </label>
@@ -521,55 +521,58 @@ export const NewsroomPanel: React.FC<NewsroomPanelProps> = ({
                 {errors.reporter && (
                   <p className="mt-1 text-xs text-[#C81E1E]">{errors.reporter}</p>
                 )}
-                <div className="mt-3">
-                  <label htmlFor="nr-reporter-title" className="block text-sm font-semibold text-[#111827] mb-1">
-                    চ্যানেলে পদবি / দায়িত্ব
-                  </label>
-                  <input
-                    id="nr-reporter-title"
-                    type="text"
-                    value={form.reporterTitle}
-                    onChange={(e) => setForm({ ...form, reporterTitle: e.target.value })}
-                    placeholder="যেমন: স্টাফ রিপোর্টার, জেলা প্রতিনিধি"
-                    className="w-full px-3 py-2 text-[14px] border border-[#D1D5DB] focus:border-[#C81E1E] outline-none"
-                  />
-                </div>
-                <div className="mt-3">
-                  <label htmlFor="nr-reporter-photo" className="block text-sm font-semibold text-[#111827] mb-1.5">
-                    প্রতিবেদকের ছবি (ঐচ্ছিক)
-                  </label>
-                  <div className="flex items-center gap-3">
-                    {form.reporterImageUrl && (
-                      <img src={form.reporterImageUrl} alt="প্রতিবেদকের প্রিভিউ" className="w-14 h-14 rounded-full object-cover border border-[#D1D5DB] shrink-0" />
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <label
-                        htmlFor="nr-reporter-photo"
-                        className="flex items-center justify-center gap-2 w-full px-3 py-2.5 text-[13px] font-medium text-[#111827] bg-white border border-dashed border-[#9CA3AF] hover:border-[#C81E1E] hover:text-[#C81E1E] transition-colors cursor-pointer"
-                      >
-                        <Upload className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>{reporterPhotoFileName ? 'অন্য ছবি নির্বাচন করুন' : form.reporterImageUrl ? 'ছবি পরিবর্তন করুন' : 'কম্পিউটার বা ফোন থেকে ছবি বাছাই করুন'}</span>
-                      </label>
-                      <input
-                        ref={reporterPhotoFileInputRef}
-                        id="nr-reporter-photo"
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp,image/gif"
-                        onChange={handleReporterPhotoFileChange}
-                        className="sr-only"
-                      />
-                      {(reporterPhotoFileName || form.reporterImageUrl) && (
-                        <button type="button" onClick={handleClearReporterPhoto} className="mt-1 text-xs font-semibold text-[#C81E1E] hover:underline">
-                          ছবি সরিয়ে দিন
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                  {(reporterPhotoUploadError || errors.reporterImageUrl) && (
-                    <p className="mt-1 text-xs text-[#C81E1E]" role="alert">{reporterPhotoUploadError || errors.reporterImageUrl}</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-start">
+              <div>
+                <label htmlFor="nr-reporter-title" className="block text-sm font-semibold text-[#111827] mb-1">
+                  চ্যানেলে পদবি / দায়িত্ব
+                </label>
+                <input
+                  id="nr-reporter-title"
+                  type="text"
+                  value={form.reporterTitle}
+                  onChange={(e) => setForm({ ...form, reporterTitle: e.target.value })}
+                  placeholder="যেমন: স্টাফ রিপোর্টার, জেলা প্রতিনিধি"
+                  className="w-full px-3 py-2 text-[13px] border border-[#D1D5DB] focus:border-[#C81E1E] outline-none"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="nr-reporter-photo" className="block text-sm font-semibold text-[#111827] mb-1.5">
+                  প্রতিবেদকের ছবি (ঐচ্ছিক)
+                </label>
+                <div className="flex items-center gap-2">
+                  {form.reporterImageUrl && (
+                    <img src={form.reporterImageUrl} alt="প্রতিবেদকের প্রিভিউ" className="w-12 h-12 rounded-full object-cover border border-[#D1D5DB] shrink-0" />
                   )}
-                  <p className="mt-1 text-[11px] text-[#6B7280]">ছবিটি সংবাদ পাতায় নামের পাশে গোল প্রোফাইল হিসেবে দেখাবে।</p>
+                  <div className="min-w-0 flex-1">
+                    <label
+                      htmlFor="nr-reporter-photo"
+                      className="flex items-center justify-center gap-2 w-full px-2 py-2.5 text-[12px] font-medium text-[#111827] bg-white border border-dashed border-[#9CA3AF] hover:border-[#C81E1E] hover:text-[#C81E1E] transition-colors cursor-pointer"
+                    >
+                      <Upload className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>{reporterPhotoFileName ? 'অন্য ছবি নির্বাচন করুন' : form.reporterImageUrl ? 'ছবি পরিবর্তন করুন' : 'কম্পিউটার বা ফোন থেকে ছবি বাছাই করুন'}</span>
+                    </label>
+                    <input
+                      ref={reporterPhotoFileInputRef}
+                      id="nr-reporter-photo"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/gif"
+                      onChange={handleReporterPhotoFileChange}
+                      className="sr-only"
+                    />
+                    {(reporterPhotoFileName || form.reporterImageUrl) && (
+                      <button type="button" onClick={handleClearReporterPhoto} className="mt-1 text-xs font-semibold text-[#C81E1E] hover:underline">
+                        ছবি সরিয়ে দিন
+                      </button>
+                    )}
+                  </div>
                 </div>
+                {(reporterPhotoUploadError || errors.reporterImageUrl) && (
+                  <p className="mt-1 text-xs text-[#C81E1E]" role="alert">{reporterPhotoUploadError || errors.reporterImageUrl}</p>
+                )}
+                <p className="mt-1 text-[11px] text-[#6B7280]">ছবিটি সংবাদ পাতায় নামের পাশে গোল প্রোফাইল হিসেবে দেখাবে।</p>
               </div>
             </div>
 
