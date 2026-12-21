@@ -62,8 +62,7 @@ export function subscribeArticles(
 ): () => void {
   const q = query(
     collection(db, ARTICLES_COLLECTION),
-    orderBy('createdAt', 'desc'),
-    limit(100)
+    orderBy('createdAt', 'desc')
   );
 
   return onSnapshot(
