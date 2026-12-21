@@ -27,6 +27,7 @@ export interface FirestoreArticleDoc {
   location: string;
   reporter: string;
   reporterTitle?: string;
+  reporterImageUrl?: string;
   isBreaking: boolean;
   isLead: boolean;
   createdAt: string;
@@ -135,6 +136,7 @@ export function mapFirestoreDocToArticle(
     imageCaption: caption,
     reporter: typeof data.reporter === 'string' && data.reporter.trim() ? data.reporter.trim() : 'নিজস্ব প্রতিবেদক',
     reporterTitle: typeof data.reporterTitle === 'string' ? data.reporterTitle : undefined,
+    reporterImageUrl: typeof data.reporterImageUrl === 'string' ? data.reporterImageUrl : undefined,
     location: typeof data.location === 'string' && data.location.trim() ? data.location.trim() : 'ঢাকা',
     publishedAt: createdAt,
     publishedLabel: formatPublishedDateTime(createdAt),
@@ -168,6 +170,9 @@ export function mapArticleToFirestoreDoc(article: Article): FirestoreArticleDoc 
   };
   if (article.reporterTitle) {
     doc.reporterTitle = article.reporterTitle;
+  }
+  if (article.reporterImageUrl) {
+    doc.reporterImageUrl = article.reporterImageUrl;
   }
   return doc;
 }
