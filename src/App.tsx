@@ -522,15 +522,17 @@ export default function App() {
   };
 
   const handleCreateArticle = async (input: ArticleFormInput) => {
-    if (!isAdmin) return;
+    if (!isAdmin) throw new Error('অনুমোদিত অ্যাডমিন অ্যাকাউন্ট প্রয়োজন।');
     const nextList = createArticleRecord(articles, input);
     const created = nextList[0];
     setArticles(nextList);
     setSyncNotice(null);
     try {
       await saveArticleDoc(created, nextList);
-    } catch {
+    } catch (error) {
+      setArticles(articles);
       reportSyncIssue();
+      throw error;
     }
   };
 
