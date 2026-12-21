@@ -125,12 +125,21 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
 
             {/* Byline & Social Share Row */}
             <div className="pt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div className="space-y-0.5 text-[13.5px]">
-                <p className="font-semibold text-[#111827]">
-                  {article.reporter}
-                  {article.reporterTitle ? `, ${article.reporterTitle}` : ''}
-                </p>
-                <p className="text-[#6B7280] flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <div className="flex items-start gap-3 text-[13.5px]">
+                {article.reporterImageUrl && (
+                  <img
+                    src={article.reporterImageUrl}
+                    alt={article.reporter}
+                    loading="lazy"
+                    className="w-12 h-12 rounded-full object-cover border border-[#E5E7EB] shrink-0"
+                  />
+                )}
+                <div className="space-y-0.5 min-w-0">
+                  <p className="font-semibold text-[#111827]">{article.reporter}</p>
+                  {article.reporterTitle && (
+                    <p className="text-[12.5px] font-medium text-[#6B7280]">{article.reporterTitle}</p>
+                  )}
+                  <p className="text-[#6B7280] flex flex-wrap items-center gap-x-2 gap-y-0.5">
                   {article.location && (
                     <>
                       <span>{article.location}</span>
@@ -140,7 +149,8 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
                   <span>প্রকাশ: {article.publishedLabel}</span>
                   <span aria-hidden="true">·</span>
                   <span>{formatReadTime(article.readTimeMinutes)}</span>
-                </p>
+                  </p>
+                </div>
               </div>
 
               <div className="flex items-center gap-2" aria-label="সংবাদটি শেয়ার করুন">
