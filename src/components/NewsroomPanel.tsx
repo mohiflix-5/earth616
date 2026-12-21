@@ -24,7 +24,7 @@ import {
 } from '../types/news';
 import { isSafeImageUrl, sortByNewest, validateArticleInput } from '../utils/articles';
 import { toBengaliDigits } from '../utils/bengali';
-import { compressImageFileToDataUrl } from '../utils/imageCompression';
+import { compressImageFileToDataUrl, compressReporterPhotoFileToDataUrl } from '../utils/imageCompression';
 import { AutoNewsSection } from './AutoNewsSection';
 import { BrandLogo } from './BrandLogo';
 import { SiteSettingsSection } from './SiteSettingsSection';
@@ -60,6 +60,8 @@ const EMPTY_FORM: ArticleFormInput = {
   imageUrl: '',
   imageCaption: '',
   reporter: 'নিজস্ব প্রতিবেদক',
+  reporterTitle: '',
+  reporterImageUrl: '',
   location: 'ঢাকা',
   isBreaking: false,
   isLead: false,
@@ -99,7 +101,10 @@ export const NewsroomPanel: React.FC<NewsroomPanelProps> = ({
   const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [previewFailed, setPreviewFailed] = useState(false);
+  const [reporterPhotoFileName, setReporterPhotoFileName] = useState<string | null>(null);
+  const [reporterPhotoUploadError, setReporterPhotoUploadError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const reporterPhotoFileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!initialEditingId) return;
@@ -121,6 +126,8 @@ export const NewsroomPanel: React.FC<NewsroomPanelProps> = ({
       imageUrl: article.imageUrl,
       imageCaption: article.imageCaption,
       reporter: article.reporter,
+      reporterTitle: article.reporterTitle ?? '',
+      reporterImageUrl: article.reporterImageUrl ?? '',
       location: article.location ?? 'ঢাকা',
       isBreaking: article.isBreaking,
       isLead: Boolean(article.isLead),
@@ -129,8 +136,11 @@ export const NewsroomPanel: React.FC<NewsroomPanelProps> = ({
     setUploadError(null);
     setUploadedFileName(null);
     setPreviewFailed(false);
+    setReporterPhotoFileName(null);
+    setReporterPhotoUploadError(null);
     setStatusMessage(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
+    if (reporterPhotoFileInputRef.current) reporterPhotoFileInputRef.current.value = '';
   };
 
   const resetForm = () => {
@@ -140,7 +150,10 @@ export const NewsroomPanel: React.FC<NewsroomPanelProps> = ({
     setUploadError(null);
     setUploadedFileName(null);
     setPreviewFailed(false);
+    setReporterPhotoFileName(null);
+    setReporterPhotoUploadError(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
+    if (reporterPhotoFileInputRef.current) reporterPhotoFileInputRef.current.value = '';
   };
 
   const handleImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -171,6 +184,37 @@ export const NewsroomPanel: React.FC<NewsroomPanelProps> = ({
       setUploadError('ছবিটি পড়া সম্ভব হয়নি। অন্য একটি ছবি নির্বাচন করে চেষ্টা করুন।');
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
+  };
+
+  const handleReporterPhotoFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setReporterPhotoUploadError('প্রতিবেদকের একটি সঠিক ছবি নির্বাচন করুন।');
+      if (reporterPhotoFileInputRef.current) reporterPhotoFileInputRef.current.value = '';
+      return;
+    }
+    if (file.size > 6 * 1024 * 1024) {
+      setReporterPhotoUploadError('প্রতিবেদকের ছবির আকার সর্বোচ্চ ৬ মেগাবাইট হতে হবে।');
+      if (reporterPhotoFileInputRef.current) reporterPhotoFileInputRef.current.value = '';
+      return;
+    }
+    setReporterPhotoUploadError(null);
+    try {
+      const compressedPhoto = await compressReporterPhotoFileToDataUrl(file);
+      setForm((prev) => ({ ...prev, reporterImageUrl: compressedPhoto }));
+      setReporterPhotoFileName(file.name);
+    } catch {
+      setReporterPhotoUploadError('প্রতিবেদকের ছবিটি প্রসেস করা যায়নি। অন্য ছবি দিয়ে চেষ্টা করুন।');
+      if (reporterPhotoFileInputRef.current) reporterPhotoFileInputRef.current.value = '';
+    }
+  };
+
+  const handleClearReporterPhoto = () => {
+    setForm((prev) => ({ ...prev, reporterImageUrl: '' }));
+    setReporterPhotoFileName(null);
+    setReporterPhotoUploadError(null);
+    if (reporterPhotoFileInputRef.current) reporterPhotoFileInputRef.current.value = '';
   };
 
   const handleClearImage = () => {
@@ -475,6 +519,55 @@ export const NewsroomPanel: React.FC<NewsroomPanelProps> = ({
                 {errors.reporter && (
                   <p className="mt-1 text-xs text-[#C81E1E]">{errors.reporter}</p>
                 )}
+                <div className="mt-3">
+                  <label htmlFor="nr-reporter-title" className="block text-sm font-semibold text-[#111827] mb-1">
+                    চ্যানেলে পদবি / দায়িত্ব
+                  </label>
+                  <input
+                    id="nr-reporter-title"
+                    type="text"
+                    value={form.reporterTitle}
+                    onChange={(e) => setForm({ ...form, reporterTitle: e.target.value })}
+                    placeholder="যেমন: স্টাফ রিপোর্টার, জেলা প্রতিনিধি"
+                    className="w-full px-3 py-2 text-[14px] border border-[#D1D5DB] focus:border-[#C81E1E] outline-none"
+                  />
+                </div>
+                <div className="mt-3">
+                  <label htmlFor="nr-reporter-photo" className="block text-sm font-semibold text-[#111827] mb-1.5">
+                    প্রতিবেদকের ছবি (ঐচ্ছিক)
+                  </label>
+                  <div className="flex items-center gap-3">
+                    {form.reporterImageUrl && (
+                      <img src={form.reporterImageUrl} alt="প্রতিবেদকের প্রিভিউ" className="w-14 h-14 rounded-full object-cover border border-[#D1D5DB] shrink-0" />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <label
+                        htmlFor="nr-reporter-photo"
+                        className="flex items-center justify-center gap-2 w-full px-3 py-2.5 text-[13px] font-medium text-[#111827] bg-white border border-dashed border-[#9CA3AF] hover:border-[#C81E1E] hover:text-[#C81E1E] transition-colors cursor-pointer"
+                      >
+                        <Upload className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>{reporterPhotoFileName ? 'অন্য ছবি নির্বাচন করুন' : form.reporterImageUrl ? 'ছবি পরিবর্তন করুন' : 'কম্পিউটার বা ফোন থেকে ছবি বাছাই করুন'}</span>
+                      </label>
+                      <input
+                        ref={reporterPhotoFileInputRef}
+                        id="nr-reporter-photo"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,image/gif"
+                        onChange={handleReporterPhotoFileChange}
+                        className="sr-only"
+                      />
+                      {(reporterPhotoFileName || form.reporterImageUrl) && (
+                        <button type="button" onClick={handleClearReporterPhoto} className="mt-1 text-xs font-semibold text-[#C81E1E] hover:underline">
+                          ছবি সরিয়ে দিন
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  {reporterPhotoUploadError && (
+                    <p className="mt-1 text-xs text-[#C81E1E]" role="alert">{reporterPhotoUploadError}</p>
+                  )}
+                  <p className="mt-1 text-[11px] text-[#6B7280]">ছবিটি সংবাদ পাতায় নামের পাশে গোল প্রোফাইল হিসেবে দেখাবে।</p>
+                </div>
               </div>
             </div>
 
