@@ -70,3 +70,41 @@ export async function compressImageFileToDataUrl(file: File): Promise<string> {
   smallCtx.drawImage(img, 0, 0, smallerCanvas.width, smallerCanvas.height);
   return smallerCanvas.toDataURL('image/jpeg', 0.62);
 }
+
+
+// Compact square-friendly image data for reporter avatars; keeps article documents
+// comfortably below Firestore's 1 MiB document size limit.
+export async function compressReporterPhotoFileToDataUrl(file: File): Promise<string> {
+  const originalDataUrl = await readFileAsDataUrl(file);
+  const img = await loadImage(originalDataUrl);
+  const maxDimension = 320;
+  const maxLength = 140_000;
+  const sourceWidth = img.naturalWidth || img.width;
+  const sourceHeight = img.naturalHeight || img.height;
+  const scale = Math.min(1, maxDimension / Math.max(sourceWidth, sourceHeight));
+  const width = Math.max(1, Math.round(sourceWidth * scale));
+  const height = Math.max(1, Math.round(sourceHeight * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Could not prepare reporter photo');
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, width, height);
+  ctx.drawImage(img, 0, 0, width, height);
+  for (const quality of [0.78, 0.64, 0.5, 0.38, 0.28]) {
+    const compressed = canvas.toDataURL('image/jpeg', quality);
+    if (compressed.length <= maxLength) return compressed;
+  }
+  const smaller = document.createElement('canvas');
+  smaller.width = Math.max(1, Math.round(width * 0.65));
+  smaller.height = Math.max(1, Math.round(height * 0.65));
+  const smallerContext = smaller.getContext('2d');
+  if (!smallerContext) throw new Error('Could not resize reporter photo');
+  smallerContext.fillStyle = '#FFFFFF';
+  smallerContext.fillRect(0, 0, smaller.width, smaller.height);
+  smallerContext.drawImage(img, 0, 0, smaller.width, smaller.height);
+  const finalImage = smaller.toDataURL('image/jpeg', 0.42);
+  if (finalImage.length > maxLength) throw new Error('Reporter photo is too large');
+  return finalImage;
+}
