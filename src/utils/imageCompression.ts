@@ -78,7 +78,7 @@ export async function compressReporterPhotoFileToDataUrl(file: File): Promise<st
   const originalDataUrl = await readFileAsDataUrl(file);
   const img = await loadImage(originalDataUrl);
   const maxDimension = 320;
-  const maxLength = 140_000;
+  const maxLength = 90_000;
   const sourceWidth = img.naturalWidth || img.width;
   const sourceHeight = img.naturalHeight || img.height;
   const scale = Math.min(1, maxDimension / Math.max(sourceWidth, sourceHeight));
