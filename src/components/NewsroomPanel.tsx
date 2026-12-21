@@ -92,6 +92,7 @@ export const NewsroomPanel: React.FC<NewsroomPanelProps> = ({
   const [form, setForm] = useState<ArticleFormInput>(EMPTY_FORM);
   const [errors, setErrors] = useState<Partial<Record<keyof ArticleFormInput, string>>>({});
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
   const [filterText, setFilterText] = useState('');
   const [filterCategory, setFilterCategory] = useState<ArticleCategory | 'ALL'>('ALL');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -181,8 +182,10 @@ export const NewsroomPanel: React.FC<NewsroomPanelProps> = ({
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSaving) return;
+
     const validation = validateArticleInput(form);
     if (!validation.valid) {
       setErrors(validation.errors);
@@ -190,14 +193,22 @@ export const NewsroomPanel: React.FC<NewsroomPanelProps> = ({
       return;
     }
 
-    if (editingId) {
-      onUpdateArticle(editingId, form);
-      setStatusMessage('সংবাদটি সফলভাবে হালনাগাদ করা হয়েছে।');
-    } else {
-      onCreateArticle(form);
-      setStatusMessage('নতুন সংবাদটি সফলভাবে প্রকাশিত হয়েছে।');
+    setIsSaving(true);
+    setStatusMessage(null);
+    try {
+      if (editingId) {
+        await onUpdateArticle(editingId, form);
+        setStatusMessage('সংবাদটি সফলভাবে হালনাগাদ করা হয়েছে।');
+      } else {
+        await onCreateArticle(form);
+        setStatusMessage('নতুন সংবাদটি সফলভাবে প্রকাশিত হয়েছে।');
+      }
+      resetForm();
+    } catch {
+      setStatusMessage('সংরক্ষণ করা যায়নি। ইন্টারনেট ও Firebase সংযোগ যাচাই করে আবার চেষ্টা করুন।');
+    } finally {
+      setIsSaving(false);
     }
-    resetForm();
   };
 
   const filteredList = useMemo(() => {
@@ -641,16 +652,18 @@ export const NewsroomPanel: React.FC<NewsroomPanelProps> = ({
             <div className="pt-2 flex items-center gap-3">
               <button
                 type="submit"
-                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-5 bg-[#C81E1E] hover:bg-[#9B1C1C] text-white text-[15px] font-semibold transition-colors"
+                disabled={isSaving}
+                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-5 bg-[#C81E1E] hover:bg-[#9B1C1C] disabled:opacity-60 disabled:cursor-wait text-white text-[15px] font-semibold transition-colors"
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
-                <span>{editingId ? 'পরিবর্তন সংরক্ষণ করুন' : 'সংবাদ প্রকাশ করুন'}</span>
+                <span>{isSaving ? 'সংরক্ষণ হচ্ছে...' : editingId ? 'পরিবর্তন সংরক্ষণ করুন' : 'সংবাদ প্রকাশ করুন'}</span>
               </button>
               {editingId && (
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="py-2.5 px-4 border border-[#D1D5DB] text-sm font-medium text-[#374151] hover:bg-[#F3F4F6]"
+                  disabled={isSaving}
+                  className="py-2.5 px-4 border border-[#D1D5DB] text-sm font-medium text-[#374151] hover:bg-[#F3F4F6] disabled:opacity-50"
                 >
                   বাতিল
                 </button>
