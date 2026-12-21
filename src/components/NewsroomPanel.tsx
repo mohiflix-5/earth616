@@ -563,8 +563,8 @@ export const NewsroomPanel: React.FC<NewsroomPanelProps> = ({
                       )}
                     </div>
                   </div>
-                  {reporterPhotoUploadError && (
-                    <p className="mt-1 text-xs text-[#C81E1E]" role="alert">{reporterPhotoUploadError}</p>
+                  {(reporterPhotoUploadError || errors.reporterImageUrl) && (
+                    <p className="mt-1 text-xs text-[#C81E1E]" role="alert">{reporterPhotoUploadError || errors.reporterImageUrl}</p>
                   )}
                   <p className="mt-1 text-[11px] text-[#6B7280]">ছবিটি সংবাদ পাতায় নামের পাশে গোল প্রোফাইল হিসেবে দেখাবে।</p>
                 </div>
