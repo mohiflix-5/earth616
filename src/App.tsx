@@ -417,7 +417,12 @@ export default function App() {
             image: [imageUrl],
             datePublished: article.publishedAt,
             articleSection: article.category,
-            author: { '@type': 'Person', name: article.reporter },
+            author: {
+              '@type': 'Person',
+              name: article.reporter,
+              ...(article.reporterTitle ? { jobTitle: article.reporterTitle } : {}),
+              ...(article.reporterImageUrl ? { image: article.reporterImageUrl } : {}),
+            },
             publisher: { '@type': 'Organization', name: 'Earth616' },
             mainEntityOfPage: canonicalUrl,
           }
