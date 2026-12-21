@@ -41,6 +41,7 @@ export interface Article {
   imageCaption: string;
   reporter: string;
   reporterTitle?: string;
+  reporterImageUrl?: string;
   location?: string;
   publishedAt: string; // ISO string
   publishedLabel: string; // Bengali display string
@@ -59,6 +60,8 @@ export interface ArticleFormInput {
   imageUrl: string;
   imageCaption: string;
   reporter: string;
+  reporterTitle: string;
+  reporterImageUrl: string;
   location: string;
   isBreaking: boolean;
   isLead: boolean;
