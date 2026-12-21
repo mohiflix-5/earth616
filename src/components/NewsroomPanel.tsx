@@ -203,6 +203,7 @@ export const NewsroomPanel: React.FC<NewsroomPanelProps> = ({
     try {
       const compressedPhoto = await compressReporterPhotoFileToDataUrl(file);
       setForm((prev) => ({ ...prev, reporterImageUrl: compressedPhoto }));
+      setErrors((prev) => ({ ...prev, reporterImageUrl: undefined }));
       setReporterPhotoFileName(file.name);
     } catch {
       setReporterPhotoUploadError('প্রতিবেদকের ছবিটি প্রসেস করা যায়নি। অন্য ছবি দিয়ে চেষ্টা করুন।');
@@ -214,6 +215,7 @@ export const NewsroomPanel: React.FC<NewsroomPanelProps> = ({
     setForm((prev) => ({ ...prev, reporterImageUrl: '' }));
     setReporterPhotoFileName(null);
     setReporterPhotoUploadError(null);
+    setErrors((prev) => ({ ...prev, reporterImageUrl: undefined }));
     if (reporterPhotoFileInputRef.current) reporterPhotoFileInputRef.current.value = '';
   };
 
