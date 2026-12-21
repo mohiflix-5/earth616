@@ -39,6 +39,9 @@ export function validateArticleInput(input: ArticleFormInput): ArticleValidation
   if (!isSafeImageUrl(input.imageUrl)) {
     errors.imageUrl = 'সঠিক ছবির ঠিকানা (https:// বা আপেক্ষিক পাথ) দিন।';
   }
+  if (!isSafeImageUrl(input.reporterImageUrl)) {
+    errors.reporterImageUrl = 'প্রতিবেদকের ছবিটি সঠিক নয়। আবার ছবি আপলোড করুন।';
+  }
 
   return {
     valid: Object.keys(errors).length === 0,
