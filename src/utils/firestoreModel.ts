@@ -47,6 +47,11 @@ export interface FirestoreSiteSettingsDoc {
   ig: string;
   autoNewsEnabled: boolean;
   enabledSources: Record<AutoNewsSourceId, boolean>;
+  adsEnabled: boolean;
+  adsenseClientId: string;
+  adsenseSlotId: string;
+  adsterraScriptCode: string;
+  adsterraDirectLink: string;
   updatedAt: string;
 }
 
@@ -195,6 +200,11 @@ export function mapFirestoreSettingsToState(data: Record<string, unknown>): {
     xUrl: typeof data.x === 'string' ? data.x : data.xUrl ?? DEFAULT_SITE_SETTINGS.xUrl,
     instagramUrl:
       typeof data.ig === 'string' ? data.ig : data.instagramUrl ?? DEFAULT_SITE_SETTINGS.instagramUrl,
+    adsEnabled: data.adsEnabled,
+    adsenseClientId: data.adsenseClientId,
+    adsenseSlotId: data.adsenseSlotId,
+    adsterraScriptCode: data.adsterraScriptCode,
+    adsterraDirectLink: data.adsterraDirectLink,
   });
 
   const autoNewsSettings = mergeAutoNewsSettings({
@@ -224,6 +234,11 @@ export function mapStateToFirestoreSettings(
     yt: siteSettings.youtubeUrl,
     x: siteSettings.xUrl,
     ig: siteSettings.instagramUrl,
+    adsEnabled: Boolean(siteSettings.adsEnabled),
+    adsenseClientId: siteSettings.adsenseClientId,
+    adsenseSlotId: siteSettings.adsenseSlotId,
+    adsterraScriptCode: siteSettings.adsterraScriptCode,
+    adsterraDirectLink: siteSettings.adsterraDirectLink,
     autoNewsEnabled: Boolean(autoNewsSettings.enabled),
     enabledSources: {
       bbc: Boolean(autoNewsSettings.enabledSources.bbc),
