@@ -76,6 +76,11 @@ export interface SiteSettings {
   youtubeUrl: string;
   xUrl: string;
   instagramUrl: string;
+  adsEnabled: boolean;
+  adsenseClientId: string;
+  adsenseSlotId: string;
+  adsterraScriptCode: string;
+  adsterraDirectLink: string;
 }
 
 export type AutoNewsSourceId = 'bbc' | 'prothomalo' | 'dhakapost' | 'jagonews';
