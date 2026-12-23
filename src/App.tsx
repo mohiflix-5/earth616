@@ -52,6 +52,7 @@ import { SearchModal } from './components/SearchModal';
 import { EPaperModal } from './components/EPaperModal';
 import { InfoModal } from './components/InfoModal';
 import { Footer } from './components/Footer';
+import { AdBanner } from './components/AdBanner';
 
 const STORAGE_KEY = 'earth616_articles_v1';
 
@@ -612,6 +613,10 @@ export default function App() {
         onOpenEPaper={() => setEPaperOpen(true)}
         onOpenNewsroom={() => handleOpenNewsroom()}
       />
+
+      {view.type !== 'admin-login' && view.type !== 'newsroom' && (
+        <AdBanner siteSettings={siteSettings} />
+      )}
 
       <div className="flex-1 flex flex-col">
         {view.type === 'home' && (
