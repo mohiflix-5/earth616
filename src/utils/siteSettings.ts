@@ -11,6 +11,11 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   youtubeUrl: 'https://youtube.com',
   xUrl: 'https://x.com',
   instagramUrl: 'https://instagram.com',
+  adsEnabled: false,
+  adsenseClientId: '',
+  adsenseSlotId: '',
+  adsterraScriptCode: '',
+  adsterraDirectLink: '',
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -121,6 +126,11 @@ export function validateSiteSettings(input: SiteSettings): SiteSettingsValidatio
       phone,
       email,
       ...normalizedSocial,
+      adsEnabled: Boolean(input.adsEnabled),
+      adsenseClientId: input.adsenseClientId?.trim() ?? '',
+      adsenseSlotId: input.adsenseSlotId?.trim() ?? '',
+      adsterraScriptCode: input.adsterraScriptCode ?? '',
+      adsterraDirectLink: normalizeExternalUrl(input.adsterraDirectLink ?? ''),
     },
   };
 }
@@ -151,5 +161,10 @@ export function mergeSiteSettings(raw: unknown): SiteSettings {
     youtubeUrl: readUrl('youtubeUrl'),
     xUrl: readUrl('xUrl'),
     instagramUrl: readUrl('instagramUrl'),
+    adsEnabled: typeof obj.adsEnabled === 'boolean' ? obj.adsEnabled : DEFAULT_SITE_SETTINGS.adsEnabled,
+    adsenseClientId: typeof obj.adsenseClientId === 'string' ? obj.adsenseClientId.trim() : '',
+    adsenseSlotId: typeof obj.adsenseSlotId === 'string' ? obj.adsenseSlotId.trim() : '',
+    adsterraScriptCode: typeof obj.adsterraScriptCode === 'string' ? obj.adsterraScriptCode : '',
+    adsterraDirectLink: typeof obj.adsterraDirectLink === 'string' ? resolveSafeExternalUrl(obj.adsterraDirectLink, '') : '',
   };
 }
