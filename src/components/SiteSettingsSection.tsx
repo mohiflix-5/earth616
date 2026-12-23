@@ -296,6 +296,37 @@ export const SiteSettingsSection: React.FC<SiteSettingsSectionProps> = ({
           </div>
         </div>
 
+        <section className="border border-[#E5E7EB] bg-[#F8F9FA] p-4 sm:p-5 space-y-4">
+          <div>
+            <h3 className="font-editorial text-[18px] font-bold text-[#111827]">বিজ্ঞাপন ব্যবস্থাপনা (AdSense ও Adsterra)</h3>
+            <p className="text-xs text-[#6B7280] mt-1">বিজ্ঞাপন চালু করে Google AdSense-এর Publisher ID ও Slot ID অথবা Adsterra-এর সম্পূর্ণ ad script / Direct Link দিন। অনুমোদিত বিজ্ঞাপন নেটওয়ার্কের কোডই ব্যবহার করুন।</p>
+          </div>
+          <label className="flex items-center gap-2 text-sm font-semibold text-[#111827]">
+            <input type="checkbox" checked={draft.adsEnabled} onChange={(e) => setDraft((prev) => ({ ...prev, adsEnabled: e.target.checked }))} className="w-4 h-4 accent-[#C81E1E]" />
+            ওয়েবসাইটে বিজ্ঞাপন দেখান
+          </label>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="adsense-client" className="block text-sm font-semibold text-[#111827] mb-1">AdSense Publisher ID</label>
+              <input id="adsense-client" type="text" value={draft.adsenseClientId} onChange={(e) => setDraft((prev) => ({ ...prev, adsenseClientId: e.target.value }))} placeholder="ca-pub-XXXXXXXXXXXXXXXX" className="w-full px-3 py-2 text-sm border border-[#D1D5DB] outline-none focus:border-[#C81E1E]" />
+            </div>
+            <div>
+              <label htmlFor="adsense-slot" className="block text-sm font-semibold text-[#111827] mb-1">AdSense Ad Slot ID</label>
+              <input id="adsense-slot" type="text" value={draft.adsenseSlotId} onChange={(e) => setDraft((prev) => ({ ...prev, adsenseSlotId: e.target.value }))} placeholder="1234567890" className="w-full px-3 py-2 text-sm border border-[#D1D5DB] outline-none focus:border-[#C81E1E]" />
+            </div>
+          </div>
+          <div>
+            <label htmlFor="adsterra-code" className="block text-sm font-semibold text-[#111827] mb-1">Adsterra Ad Code / Script</label>
+            <textarea id="adsterra-code" rows={5} value={draft.adsterraScriptCode} onChange={(e) => setDraft((prev) => ({ ...prev, adsterraScriptCode: e.target.value }))} placeholder={'Adsterra থেকে পাওয়া সম্পূর্ণ HTML / script code এখানে paste করুন'} className="w-full px-3 py-2 text-xs font-mono border border-[#D1D5DB] outline-none focus:border-[#C81E1E] resize-y" />
+          </div>
+          <div>
+            <label htmlFor="adsterra-link" className="block text-sm font-semibold text-[#111827] mb-1">Adsterra Direct Link (ঐচ্ছিক)</label>
+            <input id="adsterra-link" type="url" value={draft.adsterraDirectLink} onChange={(e) => setDraft((prev) => ({ ...prev, adsterraDirectLink: e.target.value }))} placeholder="https://..." className="w-full px-3 py-2 text-sm border border-[#D1D5DB] outline-none focus:border-[#C81E1E]" />
+            <p className="text-xs text-[#6B7280] mt-1">Direct Link দেওয়া থাকলে বিজ্ঞাপন হিসেবে আলাদা লিঙ্ক দেখানো হবে না; এটি আলাদা placement-এর জন্য পরবর্তী ধাপে ব্যবহার করা যাবে।</p>
+          </div>
+          <p className="text-xs text-[#92400E] bg-[#FFFBEB] border border-[#FDE68A] p-3">নোট: AdSense চালু হওয়ার আগে Google-এর approval, site verification এবং ads.txt প্রয়োজন হতে পারে। শুধু Publisher ID ও Slot ID দিলেই approval নিশ্চিত হয় না।</p>
+        </section>
+
         <div className="pt-5 border-t border-[#E5E7EB] flex flex-wrap items-center justify-between gap-3">
           <button
             type="submit"
