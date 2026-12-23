@@ -41,7 +41,7 @@ export const SiteSettingsSection: React.FC<SiteSettingsSectionProps> = ({
     setErrors({});
     setDraft(validation.normalized);
     onSave(validation.normalized);
-    setStatusMessage('সাইট সেটিংস সফলভাবে সংরক্ষণ করা হয়েছে। হেডার ও ফুটারে নতুন তথ্য সাথে সাথে হালনাগাদ হয়েছে।');
+    setStatusMessage('সাইট সেটিংস ও বিজ্ঞাপন কনফিগারেশন সফলভাবে সংরক্ষণ করা হয়েছে।');
   };
 
   const handleResetDefaults = () => {
@@ -322,7 +322,7 @@ export const SiteSettingsSection: React.FC<SiteSettingsSectionProps> = ({
           <div>
             <label htmlFor="adsterra-link" className="block text-sm font-semibold text-[#111827] mb-1">Adsterra Direct Link (ঐচ্ছিক)</label>
             <input id="adsterra-link" type="url" value={draft.adsterraDirectLink} onChange={(e) => setDraft((prev) => ({ ...prev, adsterraDirectLink: e.target.value }))} placeholder="https://..." className="w-full px-3 py-2 text-sm border border-[#D1D5DB] outline-none focus:border-[#C81E1E]" />
-            <p className="text-xs text-[#6B7280] mt-1">Direct Link দেওয়া থাকলে বিজ্ঞাপন হিসেবে আলাদা লিঙ্ক দেখানো হবে না; এটি আলাদা placement-এর জন্য পরবর্তী ধাপে ব্যবহার করা যাবে।</p>
+            <p className="text-xs text-[#6B7280] mt-1">Direct Link দেওয়া থাকলে পাবলিক পেজের বিজ্ঞাপন অংশে Sponsored লিঙ্ক হিসেবে দেখা যাবে।</p>
           </div>
           <p className="text-xs text-[#92400E] bg-[#FFFBEB] border border-[#FDE68A] p-3">নোট: AdSense চালু হওয়ার আগে Google-এর approval, site verification এবং ads.txt প্রয়োজন হতে পারে। শুধু Publisher ID ও Slot ID দিলেই approval নিশ্চিত হয় না।</p>
         </section>
